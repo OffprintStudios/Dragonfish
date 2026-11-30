@@ -53,8 +53,10 @@
         class="dropdown-menu fixed inset-auto m-0 min-w-62 rounded-lg border p-1 shadow-lg"
         class:border-slate-200={kind === 'generic'}
         class:bg-white={kind === 'generic'}
+		class:text-body={kind === 'generic'}
         class:bg-cr-background={kind === 'create'}
         class:border-cr-header={kind === 'create'}
+		class:text-cr-text={kind === 'create'}
         class:align-right={align === 'right'}
         class:align-left={align === 'left'}
 		style:position-anchor={anchorName}
@@ -108,18 +110,11 @@
 		border: 0;
 		border-radius: 0.375rem;
 		background: transparent;
-		color: #1e293b;
 		font-size: 0.875rem;
 		line-height: 1.25rem;
 		text-align: left;
 		text-decoration: none;
 		cursor: pointer;
 		box-sizing: border-box;
-	}
-
-	.dropdown-menu :global(> :not(hr):hover),
-	.dropdown-menu :global(> :not(hr):focus-visible) {
-		background-color: #f1f5f9;
-		outline: none;
 	}
 </style>

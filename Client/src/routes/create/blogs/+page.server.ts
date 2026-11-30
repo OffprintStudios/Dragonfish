@@ -2,8 +2,7 @@ import { PROFILE_ID_KEY, SESSION_TOKEN_KEY } from "#lib/util/constants";
 import type { PageServerLoad } from "./$types";
 import { BASE_URL } from "#lib/http";
 import { error } from "@sveltejs/kit";
-import type { Paginate } from "#lib/models/util/tools";
-import type { Blog } from "#lib/models/blogs";
+import { PaginatedBlog } from "#lib/models/blogs";
 
 export const load: PageServerLoad = async ({ fetch, cookies }) => {
     const token = cookies.get(SESSION_TOKEN_KEY);
@@ -20,9 +19,23 @@ export const load: PageServerLoad = async ({ fetch, cookies }) => {
         }
     });
 
-    if (apiResponse.ok) {
-        return { blogs: (await apiResponse.json()) as Paginate<Blog> }
+    if (apiResponse.ok !== true) {
+        throw error(apiResponse.status, apiResponse.statusText);
     }
 
-    throw error(apiResponse.status, apiResponse.statusText);
+    const rawData: unknown = await apiResponse.json();
+    const parsed = PaginatedBlog.safeParse(rawData);
+
+    if (parsed.success !== true) {
+        const formattedIssues = parsed.error.issues.map((issue) => ({
+	    	path: issue.path.join('.'),
+	    	code: issue.code,
+	    	message: issue.message
+	    }));
+
+	    console.error('PaginatedBlog validation failed:', JSON.stringify(formattedIssues, null, 2));
+        throw error(502, 'Oops!');
+    }
+
+    return { blogs: parsed.data };
 }

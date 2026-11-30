@@ -87,6 +87,21 @@ export function countWords(text: string): number {
     return trimmed.split(/\s+/).length;
 }
 
+export function parseOptionalBoolean(value: FormDataEntryValue | null): boolean | null {
+	if (value === null) return null;
+	if (typeof value === 'boolean') return value;
+	if (typeof value === 'string') {
+		if (value === 'true' || value === 'on') return true;
+		if (value === 'false') return false;
+	}
+	return null;
+}
+
+export function parseOptionalString(value: FormDataEntryValue | null): string | null {
+	if (typeof value !== 'string') return null;
+	return value === '' ? null : value;
+}
+
 /* localeDate */
 type dateFormat =
 	| 'short'

@@ -1,22 +1,29 @@
-import type { ContentLicense, ContentVisibility } from "../tags";
+import { z } from "zod";
+import { VALID_CONTENT_LICENSE, VALID_CONTENT_VISIBILITY } from "../tags";
+import { paginateSchema } from "../util/tools";
 
-export interface Blog {
-    id: string;
-    authorID: string;
-    authorName: string;
-    authorAvatar: string;
-    title: string;
-    body: string;
-    words: number;
-    views: number;
-    likes: number;
-    dislikes: number;
-    nsfw: boolean;
-    license: ContentLicense;
-    visibility: ContentVisibility;
-    allowComments: boolean;
-    editedOn?: Date
-    publishedOn?: Date
-    createdAt: Date
-    updatedAt: Date
-}
+const isoDateField = z.iso.datetime({ offset: true }).transform((val) => new Date(val));
+
+export const Blog = z.object({
+    id: z.nanoid({ length: 10 }),
+    authorID: z.string(),
+    authorName: z.string(),
+    authorAvatar: z.httpUrl(),
+    title: z.string().min(3).max(48),
+    body: z.string().min(3),
+    words: z.number(),
+    views: z.number(),
+    likes: z.number(),
+    dislikes: z.number(),
+    nsfw: z.boolean(),
+    license: z.enum(VALID_CONTENT_LICENSE),
+    visibility: z.enum(VALID_CONTENT_VISIBILITY),
+    allowComments: z.boolean(),
+    editedOn: isoDateField.nullish(),
+    publishedOn: isoDateField.nullish(),
+    createdAt: isoDateField,
+    updatedAt: isoDateField,
+});
+
+export const PaginatedBlog = paginateSchema(Blog);
+export type PaginatedBlogData = z.infer<typeof PaginatedBlog>;

@@ -1,27 +1,39 @@
 import { BASE_URL } from '#lib/http';
-import type { BlogCreate } from '#lib/models/blogs';
 import { PROFILE_ID_KEY, SESSION_TOKEN_KEY } from '#lib/util/constants.ts';
 import type { Actions } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
+import { z } from "zod";
+
+const BlogCreateSchema = z.object({
+    title: z.string().trim().min(3, 'Title must be at least 3 characters').max(48, 'Title must be 48 characters or fewer'),
+	body: z.string().trim().min(3, 'Blog must be at least 3 characters')
+});
+
+type BlogCreate = Readonly<z.infer<typeof BlogCreateSchema>>;
 
 export const actions = {
     default: async ({ request, fetch, cookies }) => {
         const data = await request.formData();
-        const title = data.get("title");
-        const body = data.get("body");
+        const rawInput = {
+            title: data.get('title'),
+            body: data.get('body'),
+        };
 
-        if (!title || (title!.toString().trim().length < 3 || title!.toString().trim().length > 48)) {
-            return fail(400, { message: "Titles need to be between 3 and 48 characters long." });
-        }
+        const parsed = BlogCreateSchema.safeParse(rawInput);
+        if (parsed.success !== true) {
+			return fail(400, {
+				values: {
+					title: typeof rawInput.title === 'string' ? rawInput.title : '',
+					body: typeof rawInput.body === 'string' ? rawInput.body : ''
+				},
+				errors: z.flattenError(parsed.error).fieldErrors
+			});
+		}
 
-        if (!body || body!.toString().trim().length < 3) {
-            return fail(400, { message: "Blogs should contain at least three characters." });
-        }
-
-        const form: BlogCreate = { title: title.toString(), body: body.toString() };
+        const payload: BlogCreate = parsed.data;
         const apiResponse = await fetch(`${BASE_URL}/profiles/${cookies.get(PROFILE_ID_KEY)}/blogs/new`, {
             method: 'POST',
-            body: JSON.stringify(form),
+            body: JSON.stringify(payload),
             headers: {
                 "Authorization": `Bearer ${cookies.get(SESSION_TOKEN_KEY)}`,
                 "Content-Type": "application/json",

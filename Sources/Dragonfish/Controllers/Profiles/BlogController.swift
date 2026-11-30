@@ -118,15 +118,28 @@ struct BlogController: RouteCollection {
             throw Abort(.expectationFailed, reason: GENERIC_ERROR_MESSAGE)
         }
 
-        blog.title = formInfo.title
-        blog.body = formInfo.body
-        blog.nsfw = formInfo.nsfw
-        blog.license = formInfo.license
-        blog.visibility = formInfo.visibility
-        if formInfo.publishedOn != nil {
+        if let title = formInfo.title {
+            blog.title = title
+        }
+        if let body = formInfo.body {
+            blog.body = body
+        }
+        if let nsfw = formInfo.nsfw {
+            blog.nsfw = nsfw
+        }
+        if let allowComments = formInfo.allowComments {
+            blog.allowComments = allowComments
+        }
+        if let license = formInfo.license {
+            blog.license = license
+        }
+        if let visibility = formInfo.visibility {
+            blog.visibility = visibility
+        }
+        
+        if blog.publishedOn != nil {
             blog.editedOn = Date.now
         }
-        blog.publishedOn = formInfo.publishedOn
 
         try await blog.save(on: request.db)
         return blog.toObject()
@@ -144,7 +157,7 @@ struct BlogController: RouteCollection {
         }
 
         let blogID = request.parameters.get("blogID")!
-        guard let blog = try await profile.$blogs.query(on: request.db).filter(\.$id == blogID).first() else {
+        guard let blog = try await profile.$blogs.query(on: request.db).filter(\.$id == blogID).filter(\.$publishedOn == nil).first() else {
             throw Abort(.notFound, reason: "This blog doesn't appear to exist.")
         }
 

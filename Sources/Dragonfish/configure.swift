@@ -1,3 +1,4 @@
+import Foundation
 import NIOSSL
 import Fluent
 import FluentPostgresDriver
@@ -16,6 +17,16 @@ func configure(_ app: Application) async throws {
 
     app.logger.notice("Starting Dragonfish API...")
     app.routes.defaultMaxBodySize = "3mb"
+
+    // Setting JSON encoding strategy
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .iso8601
+    ContentConfiguration.global.use(encoder: encoder, for: .json)
+
+    // Match incoming JSON date decoding if clients also send ISO-8601 strings
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    ContentConfiguration.global.use(decoder: decoder, for: .json)
 
     // Setting port
     app.http.server.configuration.port = Int(Environment.get("PORT") ?? "8080")!

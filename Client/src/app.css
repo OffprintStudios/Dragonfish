@@ -346,8 +346,7 @@ article {
         background: rgb(var(--cr-button-hover));
     }
 
-    &.primary,
-    &.active {
+    &.primary {
         color: white;
         background: rgb(var(--cr-header-color));
     }
@@ -358,7 +357,8 @@ article {
         background: rgba(var(--cr-select-bg));
     }
 
-    &.primary.active {
+    &.primary.active,
+    &.active {
         color: rgb(var(--cr-header-color));
         background: rgba(var(--cr-select-bg));
     }

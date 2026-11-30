@@ -6,10 +6,9 @@ export interface BlogCreate {
 }
 
 export interface BlogUpdate {
-    readonly title: string;
-    readonly body: string;
-    readonly nsfw: boolean;
-    readonly license: ContentLicense;
-    readonly visibility: ContentVisibility;
-    readonly publishedOn?: Date;
+    readonly title: string | null;
+    readonly body: string | null;
+    readonly nsfw: boolean | null;
+    readonly license: ContentLicense | null;
+    readonly visibility: ContentVisibility | null;
 }
