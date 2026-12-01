@@ -19,3 +19,5 @@ export function paginateSchema<ItemSchema extends z.ZodType>(itemSchema: ItemSch
         })
     });
 }
+
+export const isoDateField = z.iso.datetime({ offset: true }).transform((val) => new Date(val));

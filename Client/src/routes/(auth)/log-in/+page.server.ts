@@ -1,6 +1,6 @@
 import type { Actions, PageServerLoad } from "./$types";
 import { BASE_URL } from "#lib/http";
-import type { Account } from "#lib/models/accounts";
+import { Account } from "#lib/models/accounts";
 import { redirect, fail } from "@sveltejs/kit";
 import { DEFAULT_EXPIRATION, SESSION_TOKEN_KEY } from "#lib/util/constants";
 
@@ -28,19 +28,7 @@ export const actions = {
             }
         });
 
-        if (apiResponse.ok) {
-            const account: Account = await apiResponse.json();
-            cookies.delete(SESSION_TOKEN_KEY, { path: "/" });
-            cookies.set(SESSION_TOKEN_KEY, account.token!, {
-                path: "/",
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'strict',
-                maxAge: DEFAULT_EXPIRATION,
-            });
-
-            return redirect(303, "/switch-profile");
-        } else {
+        if (apiResponse.ok !== true) {
             if (apiResponse.status === 405) {
                 return redirect(303, "/check-email");
             } else {
@@ -48,5 +36,30 @@ export const actions = {
                 return fail(apiResponse.status, { message: apiError.reason });
             }
         }
+
+        const rawData: unknown = await apiResponse.json();
+        const parsed = Account.safeParse(rawData);
+
+        if (parsed.success !== true) {
+            const formattedIssues = parsed.error.issues.map((issue) => ({
+                path: issue.path.join('.'),
+                code: issue.code,
+                message: issue.message
+            }));
+    
+            console.error('PaginatedBlog validation failed:', JSON.stringify(formattedIssues, null, 2));
+            return fail(502, 'Oops!');
+        }
+
+        cookies.delete(SESSION_TOKEN_KEY, { path: "/" });
+        cookies.set(SESSION_TOKEN_KEY, parsed.data.token!, {
+            path: "/",
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: DEFAULT_EXPIRATION,
+        });
+        
+        return redirect(303, "/switch-profile");
     }
 } satisfies Actions;

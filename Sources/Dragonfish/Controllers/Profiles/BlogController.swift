@@ -105,7 +105,7 @@ struct BlogController: RouteCollection {
     }
 
     @Sendable
-    func updateBlog(request: Request) async throws -> BlogObject {
+    func updateBlog(request: Request) async throws -> HTTPResponseStatus {
         guard let profile = request.user?.profile else {
             throw Abort(.unauthorized, reason: UNAUTHORIZED_ERROR_MESSAGE)
         }
@@ -142,7 +142,7 @@ struct BlogController: RouteCollection {
         }
 
         try await blog.save(on: request.db)
-        return blog.toObject()
+        return .ok
     }
 
     @Sendable

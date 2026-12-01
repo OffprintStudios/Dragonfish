@@ -18,7 +18,7 @@ struct ProfileController: RouteCollection {
     func getProfile(request: Request) async throws -> ProfileObject {
         let id = request.parameters.get("profileID")!
 
-        guard let profile = try await Profile.find(id, on: request.db) else {
+        guard let profile = try await Profile.query(on: request.db).with(\.$account).filter(\.$id == id).first() else {
             throw Abort(.notFound, reason: "You are lost in a sea of faces, traveler. Where will you go next?")
         }
 

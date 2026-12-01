@@ -5,6 +5,7 @@ import struct Foundation.Date
 
 struct ProfileObject: Content {
     var id: String?
+    var roles: [Account.Roles]
     var username: String
     var avatar: String
     var bannerArt: String?

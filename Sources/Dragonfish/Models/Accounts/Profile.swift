@@ -71,6 +71,7 @@ final class Profile: Model, @unchecked Sendable {
     func toObject() -> ProfileObject {
         .init(
             id: self.id, 
+            roles: self.account.roles,
             username: self.$username.value!, 
             avatar: self.$avatar.value!, 
             bannerArt: self.$bannerArt.value!, 

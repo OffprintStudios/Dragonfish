@@ -1,8 +1,21 @@
 import type { Actions, PageServerLoad } from "./$types";
 import { BASE_URL } from "#lib/http";
 import { redirect, fail } from "@sveltejs/kit";
-import type { RegisterForm } from "#lib/models/accounts";
 import { SESSION_TOKEN_KEY } from "#lib/util/constants.ts";
+import { z } from "zod";
+
+const RegisterFormSchema = z.object({
+    email: z.email().trim(),
+    password: z.string().trim().min(8, "Password must be at least 8 characters"),
+    repeatPassword: z.string().trim().min(8, "Password must be at least 8 characters"),
+    ageCheck: z.boolean().refine((val) => val === true, { error: "You must be 13 years of age or older" }),
+    termsAgree: z.boolean().refine((val) => val === true, { error: "You must agree to the Terms of Service, Privacy Policy, and Offprint Constitution" }),
+}).refine((data) => data.password === data.repeatPassword, {
+    error: "Passwords do not match",
+    path: ["repeatPassword"],
+});
+
+type RegisterForm = Readonly<z.infer<typeof RegisterFormSchema>>;
 
 export const load: PageServerLoad = async ({ cookies }) => {
     const token = cookies.get(SESSION_TOKEN_KEY);
@@ -15,36 +28,42 @@ export const load: PageServerLoad = async ({ cookies }) => {
 export const actions = {
     default: async ({ request, fetch }) => {
         const data = await request.formData();
-        const email = data.get("email");
-        const password = data.get("password");
-        const repeatPassword = data.get("repeat-password");
-        const ageCheck = data.get("age-check");
-        const termsAgree = data.get("terms-agree");
-
-        if ((password !== null || repeatPassword !== null) && (password?.toString() !== repeatPassword?.toString())) {
-            return fail(422, { message: "The passwords you entered do not match." });
+        const rawInput = {
+            email: data.get("email"),
+            password: data.get("password"),
+            repeatPassword: data.get("repeat-password"),
+            ageCheck: data.get("age-check"),
+            termsAgree: data.get("terms-agree")
         }
 
-        const formInfo: RegisterForm = {
-            email: email!.toString(),
-            password: password!.toString(),
-            ageCheck: !!(ageCheck!),
-            termsAgree: !!(termsAgree!),
-        };
+        const parsed = RegisterFormSchema.safeParse(rawInput);
+        if (parsed.success !== true) {
+			return fail(400, {
+				values: {
+					email: typeof rawInput.email === 'string' ? rawInput.email : '',
+					password: typeof rawInput.password === 'string' ? rawInput.password : '',
+                    repeatPassword: typeof rawInput.repeatPassword === 'string' ? rawInput.repeatPassword : '',
+                    ageCheck: typeof rawInput.ageCheck === 'boolean' ? rawInput.ageCheck : '',
+                    termsAgree: typeof rawInput.termsAgree === 'boolean' ? rawInput.termsAgree : '',
+				},
+				errors: z.flattenError(parsed.error).fieldErrors
+			});
+		}
 
+        const payload: RegisterForm = parsed.data;
         const apiResponse = await fetch(`${BASE_URL}/auth/sign-up`, {
             method: "POST",
-            body: JSON.stringify(formInfo),
+            body: JSON.stringify(payload),
             headers: {
                 "Content-Type": "application/json"
             }
         });
 
-        if (apiResponse.ok) {
-            return redirect(303, "/confirm-email");
-        } else {
+        if (apiResponse.ok !== true) {
             const apiError = await apiResponse.json();
-            return fail(apiResponse.status, { message: apiError.reason })
+            return fail(apiResponse.status, { message: apiError.reason });
         }
+
+        return redirect(303, "/confirm-email");
     }
 } satisfies Actions;

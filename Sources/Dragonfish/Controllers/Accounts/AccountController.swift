@@ -41,7 +41,13 @@ struct AccountController: RouteCollection {
             throw Abort(.unauthorized, reason: UNAUTHORIZED_ERROR_MESSAGE)
         }
 
-        return try await account.$profiles.get(on: request.db).map { $0.toObject() }
+        let profiles = try await account.$profiles.get(on: request.db)
+
+        for profile in profiles {
+            profile.$account.value = account
+        }
+
+        return profiles.map { $0.toObject() }
     }
 
     @Sendable

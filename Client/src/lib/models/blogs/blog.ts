@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { VALID_CONTENT_LICENSE, VALID_CONTENT_VISIBILITY } from "../tags";
-import { paginateSchema } from "../util/tools";
-
-const isoDateField = z.iso.datetime({ offset: true }).transform((val) => new Date(val));
+import { paginateSchema, isoDateField } from "../util/tools";
 
 export const Blog = z.object({
     id: z.nanoid({ length: 10 }),

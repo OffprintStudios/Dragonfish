@@ -1,11 +1,13 @@
-import type { Role } from "./role";
+import { z } from "zod";
+import { VALID_ROLES } from "./role";
+import { isoDateField } from "../util/tools";
 
-export interface Account {
-    readonly id: string;
-    readonly roles: [Role];
-    readonly termsAgree: boolean;
-    readonly emailConfirmed: boolean;
-    readonly createdAt: Date;
-    readonly updatedAt: Date;
-    readonly token?: string;
-}
+export const Account = z.object({
+    id: z.uuid(),
+    roles: z.array(z.enum(VALID_ROLES)),
+    termsAgree: z.boolean().refine((val) => val === true, { error: "Must be true!" }),
+    emailConfirmed: z.boolean().refine((val) => val === true, { error: "Must be true!" }),
+    createdAt: isoDateField,
+    updatedAt: isoDateField,
+    token: z.jwt().nullish(),
+});
