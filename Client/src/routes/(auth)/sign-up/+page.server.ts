@@ -43,8 +43,8 @@ export const actions = {
 					email: typeof rawInput.email === 'string' ? rawInput.email : '',
 					password: typeof rawInput.password === 'string' ? rawInput.password : '',
                     repeatPassword: typeof rawInput.repeatPassword === 'string' ? rawInput.repeatPassword : '',
-                    ageCheck: typeof rawInput.ageCheck === 'boolean' ? rawInput.ageCheck : '',
-                    termsAgree: typeof rawInput.termsAgree === 'boolean' ? rawInput.termsAgree : '',
+                    ageCheck: rawInput.ageCheck === 'true' || rawInput.ageCheck === 'on',
+                    termsAgree: rawInput.termsAgree === 'true' || rawInput.termsAgree === 'on',
 				},
 				errors: z.flattenError(parsed.error).fieldErrors
 			});

@@ -118,24 +118,11 @@ struct BlogController: RouteCollection {
             throw Abort(.expectationFailed, reason: GENERIC_ERROR_MESSAGE)
         }
 
-        if let title = formInfo.title {
-            blog.title = title
-        }
-        if let body = formInfo.body {
-            blog.body = body
-        }
-        if let nsfw = formInfo.nsfw {
-            blog.nsfw = nsfw
-        }
-        if let allowComments = formInfo.allowComments {
-            blog.allowComments = allowComments
-        }
-        if let license = formInfo.license {
-            blog.license = license
-        }
-        if let visibility = formInfo.visibility {
-            blog.visibility = visibility
-        }
+        blog.title = formInfo.title
+        blog.body = formInfo.body
+        blog.nsfw = formInfo.nsfw
+        blog.allowComments = formInfo.allowComments
+        blog.visibility = formInfo.visibility
         
         if blog.publishedOn != nil {
             blog.editedOn = Date.now

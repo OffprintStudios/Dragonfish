@@ -4,39 +4,17 @@ import { PROFILE_ID_KEY, SESSION_TOKEN_KEY } from "#lib/util/constants.ts";
 import { error, fail } from "@sveltejs/kit";
 import { z } from "zod";
 import type { PageServerLoad, Actions } from "./$types";
-import { VALID_CONTENT_LICENSE, VALID_CONTENT_VISIBILITY } from "#lib/models/tags/static.ts";
-import { parseOptionalBoolean, parseOptionalString } from "#lib/util/functions";
+import { VALID_CONTENT_VISIBILITY } from "#lib/models/tags/static.ts";
 
 const BlogUpdateSchema = z.object({
-    title: z.string().trim().min(3, 'Title must be at least 3 characters').max(48, 'Title must be 48 characters or fewer').nullish(),
-	body: z.string().trim().min(3, 'Blog must be at least 3 characters').nullish(),
-    nsfw: z.boolean().nullish(),
-    allowComments: z.boolean().nullish(),
-    license: z.enum(VALID_CONTENT_LICENSE).nullish(),
-    visibility: z.enum(VALID_CONTENT_VISIBILITY).nullish(),
+    title: z.string().trim().min(3, 'Title must be at least 3 characters').max(48, 'Title must be 48 characters or fewer'),
+	body: z.string().trim().min(3, 'Blog must be at least 3 characters'),
+    nsfw: z.boolean(),
+    allowComments: z.boolean(),
+    visibility: z.enum(VALID_CONTENT_VISIBILITY),
 });
 
-export type BlogUpdate = {
-	title?: string;
-	body?: string;
-	nsfw?: boolean;
-	allowComments?: boolean;
-	license?: z.infer<typeof BlogUpdateSchema>['license'] & {};
-	visibility?: z.infer<typeof BlogUpdateSchema>['visibility'] & {};
-};
-
-function buildPatchPayload(data: z.infer<typeof BlogUpdateSchema>): BlogUpdate {
-	const patch: BlogUpdate = {};
-
-	if (data.title != null) patch.title = data.title;
-	if (data.body != null) patch.body = data.body;
-	if (data.nsfw != null) patch.nsfw = data.nsfw;
-	if (data.allowComments != null) patch.allowComments = data.allowComments;
-	if (data.license != null) patch.license = data.license;
-	if (data.visibility != null) patch.visibility = data.visibility;
-
-	return patch;
-}
+type BlogUpdate = Readonly<z.infer<typeof BlogUpdateSchema>>;
 
 export const load: PageServerLoad = async ({ params, cookies, fetch }) => {
     const blogID = params.id;
@@ -69,31 +47,21 @@ export const load: PageServerLoad = async ({ params, cookies, fetch }) => {
 export const actions = {
     update: async ({ request, cookies, params, fetch }) => {
         const data = await request.formData();
-
-        const rawTitle = data.get('title');
-		const rawBody = data.get('body');
-		const rawNsfw = data.get('nsfw');
-		const rawAllowComments = data.get('allowComments');
-		const rawLicense = data.get('license');
-		const rawVisibility = data.get('visibility');
-
 		const rawInput = {
-			title: parseOptionalString(rawTitle),
-			body: parseOptionalString(rawBody),
-			nsfw: parseOptionalBoolean(rawNsfw),
-			allowComments: parseOptionalBoolean(rawAllowComments),
-			license: parseOptionalString(rawLicense),
-			visibility: parseOptionalString(rawVisibility)
+			title: data.get("title"),
+			body: data.get("body"),
+			nsfw: data.get("nsfw"),
+			allowComments: data.get("allow-comments"),
+			visibility: data.get("visibility"),
 		};
 
         const parsed = BlogUpdateSchema.safeParse(rawInput);
         const submittedValues = {
-			title: typeof rawTitle === 'string' ? rawTitle : '',
-			body: typeof rawBody === 'string' ? rawBody : '',
-			nsfw: rawNsfw === 'true' || rawNsfw === 'on',
-			allowComments: rawAllowComments === 'true' || rawAllowComments === 'on',
-			license: typeof rawLicense === 'string' ? rawLicense : '',
-			visibility: typeof rawVisibility === 'string' ? rawVisibility : ''
+			title: typeof rawInput.title === 'string' ? rawInput.title : '',
+			body: typeof rawInput.body === 'string' ? rawInput.body : '',
+			nsfw: rawInput.nsfw === 'true' || rawInput.nsfw === 'on',
+			allowComments: rawInput.allowComments === 'true' || rawInput.allowComments === 'on',
+			visibility: typeof rawInput.visibility === 'string' ? rawInput.visibility : ''
 		};
 
         if (!parsed.success) {
@@ -103,7 +71,7 @@ export const actions = {
 			});
 		}
 
-        const patchPayload = buildPatchPayload(parsed.data);
+        const patchPayload: BlogUpdate = parsed.data;
         const apiResponse = await fetch(`${BASE_URL}/profiles/${cookies.get(PROFILE_ID_KEY)}/blogs/${params.id}/update`, {
             method: "PATCH",
             body: JSON.stringify(patchPayload),

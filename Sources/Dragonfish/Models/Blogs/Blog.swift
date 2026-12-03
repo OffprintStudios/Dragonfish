@@ -197,19 +197,18 @@ extension Blog {
     }
 
     struct UpdateForm: Content, Validatable {
-        var title: String?
-        var body: String?
-        var nsfw: Bool?
-        var allowComments: Bool?
-        var license: ContentLicense?
-        var visibility: ContentVisibility?
+        var title: String
+        var body: String
+        var nsfw: Bool
+        var allowComments: Bool
+        var visibility: ContentVisibility
 
         static func validations(_ validations: inout Validations) {
             validations.add(
                 "title",
                 as: String.self,
                 is: .count(3...48),
-                required: false,
+                required: true,
                 customFailureDescription: "Blog titles should be between 3 and 48 characters long.",
             )
             validations.add(
@@ -222,24 +221,18 @@ extension Blog {
             validations.add(
                 "nsfw",
                 as: Bool.self,
-                required: false,
+                required: true,
             )
             validations.add(
                 "allowComments",
                 as: Bool.self,
-                required: false,
-            )
-            validations.add(
-                "license",
-                as: String.self,
-                is: .in(ContentLicense.allCases.map(\.rawValue)),
-                required: false,
+                required: true,
             )
             validations.add(
                 "visibility",
                 as: String.self,
                 is: .in(ContentVisibility.allCases.map(\.rawValue)),
-                required: false,
+                required: true,
             )
         }
     }
