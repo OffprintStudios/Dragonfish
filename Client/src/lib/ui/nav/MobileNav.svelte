@@ -3,7 +3,7 @@
     import { page } from "$app/state";
     import { IconCompass, IconUsersGroup, IconLogin2, IconBooks, IconMailbox, IconWriting, IconCoffee, IconX, IconSwitch3, IconLink, IconSettings, IconChevronRight, IconLogout2 } from "@tabler/icons-svelte";
     import { AuthState } from "#lib/state/auth.svelte";
-	import { slide } from "svelte/transition";
+    import { cubicOut } from "svelte/easing";
     import { LinkBlock, RoleBadge } from "../misc";
     import { slugify } from "#lib/util/functions";
     import ashtreeLane from "#lib/assets/images/ashtree-lane.jpg";
@@ -11,6 +11,17 @@
 
     let auth = AuthState.useState();
     let showGuide = $state(false);
+
+    function smoothOpen(node: HTMLDivElement, { duration = 240, y = 14 } = {}) {
+        return {
+            duration,
+            easing: cubicOut,
+            css: (t: number) => `
+                opacity: ${t};
+                transform: translate3d(0, ${(1 - t) * y}px, 0);
+            `
+        };
+    }
 
     afterNavigate(() => {
         if (showGuide) {
@@ -24,7 +35,7 @@
         {@const profile = auth.currProfile}
         <div
             class="overflow-hidden rounded-t-4xl w-11/12 mx-auto bg-zinc-200/50 dark:bg-zinc-700/50 backdrop-blur-lg z-50 border border-b-0 default-shadow border-white/25"
-            transition:slide={{ duration: 150 }}
+            transition:smoothOpen={{ duration: 240, y: 14 }}
         >
             <div class="flex flex-col items-center justify-center w-full pb-4">
                 <div class="h-16 w-full">
@@ -114,9 +125,7 @@
         </div>
     {/if}
     <div
-        class="flex items-center justify-between w-11/12 mx-auto mb-8 px-2 py-1.5 bg-zinc-200/50 dark:bg-zinc-700/50 backdrop-blur-lg z-50 border default-shadow border-white/25 transition"
-        class:rounded-full={!showGuide}
-        class:rounded-b-4xl={showGuide}
+        class="flex items-center justify-between w-11/12 mx-auto mb-8 px-2 py-1.5 bg-zinc-200/50 dark:bg-zinc-700/50 backdrop-blur-lg z-50 border default-shadow border-white/25 {showGuide ? 'rounded-t-none rounded-b-4xl' : 'rounded-full'}"
     >
         <a
             class="flex flex-col items-center justify-center h-12.5 w-12.5 rounded-full transition hover:scale-110 [&[aria-current=page]]:bg-[whitesmoke] [&[aria-current=page]]:text-zinc-700 [&[aria-current=page]]:default-shadow [&[aria-current=page]]:hover:scale-100"
@@ -169,6 +178,7 @@
             class="flex flex-col items-center justify-center h-12.5 w-12.5 rounded-full transition hover:scale-110 [&[aria-current=page]]:bg-[whitesmoke] [&[aria-current=page]]:text-zinc-700 [&[aria-current=page]]:default-shadow [&[aria-current=page]]:hover:scale-100"
             href={resolve("/(base)/activity/messages")}
             aria-current={page.url.pathname.startsWith('/activity') ? 'page' : undefined}
+            aria-disabled={!auth.currProfile}
         >
             <span class="relative"><IconMailbox size="2rem" style="stroke-width: 1.5;" /></span>
         </a>
