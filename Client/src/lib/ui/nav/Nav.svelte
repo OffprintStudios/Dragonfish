@@ -1,6 +1,6 @@
 <script lang="ts">
     import SearchBar from "./SearchBar.svelte";
-    import { IconTree, IconLogin2, IconLoader, IconSearch, IconFeather, IconCoffee, IconMoodHappy } from "@tabler/icons-svelte";
+    import { IconLogin2, IconLoader, IconSearch, IconFeather, IconCoffee, IconMoodHappy } from "@tabler/icons-svelte";
     import { resolve } from "$app/paths";
     import { page } from "$app/state";
 	import { AuthState } from "#lib/state/auth.svelte";
@@ -18,7 +18,6 @@
                 class="flex items-center"
                 href={resolve("/(base)")}
             >
-                <span class="mr-0.5 text-white!"><IconTree color="white" size="2.25rem" /></span>
                 <h3 class="text-2xl font-bold tracking-tighter text-white!">Offprint</h3>
             </a>
             <div class="mx-2"></div>
@@ -43,6 +42,12 @@
         </div>
         <div class="w-1/3 flex items-center relative font-header">
             <div class="flex-1"></div>
+            <a
+                class="flex lg:hidden items-center text-white px-3 py-2 firefox:text-sm rounded-xl transition hover:bg-zinc-300/25 hover:backdrop-blur"
+                href={resolve("/(base)/search")}
+            >
+                <span class="relative"><IconSearch size="20px" /></span>
+            </a>
             {#if auth.currProfile}
                 <button
                     class="hidden md:flex items-center text-white px-3 py-2 firefox:text-sm rounded-xl transition hover:bg-zinc-300/25 hover:backdrop-blur cursor-pointer"
@@ -93,17 +98,13 @@
                         </a>
                     </div>
                 </Popup>
-                <Guide />
+                <div class="hidden md:block">
+                    <Guide />
+                </div>
             {:else}
-                <a
-                    class="flex lg:hidden items-center text-white px-3 py-2 firefox:text-sm rounded-xl transition hover:bg-zinc-300/25 hover:backdrop-blur"
-                    href={resolve("/(base)/search")}
-                >
-                    <span class="relative"><IconSearch size="20px" /></span>
-                </a>
                 <div class="mx-0.5"></div>
                 <a
-                    class="flex items-center text-white px-3 py-2 firefox:text-sm rounded-xl transition hover:bg-zinc-300/25 hover:backdrop-blur"
+                    class="hidden lg:flex items-center text-white px-3 py-2 firefox:text-sm rounded-xl transition hover:bg-zinc-300/25 hover:backdrop-blur"
                     href={resolve("/(auth)/log-in")}
                 >
                     <span class="relative"><IconLogin2 size="20px" /></span>
