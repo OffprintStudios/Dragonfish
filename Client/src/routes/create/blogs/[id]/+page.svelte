@@ -33,8 +33,15 @@
     }
 </script>
 
-<form class="p-0!" method="POST" action="?/update" bind:this={formEl} onchange={handleFormChange} use:enhance={() => {
+<form class="p-0!" method="POST" action="?/update" bind:this={formEl} onchange={handleFormChange} use:enhance={({ formData }) => {
     saving = true;
+
+    if (data.blog.publishedOn) {
+        formData.set('visibility', data.blog.visibility);
+    } else {
+        formData.set('visibility', 'Private');
+    }
+
     return async ({ update }) => {
         await update({ reset: false });
         saving = false;
@@ -53,8 +60,7 @@
                 {#snippet content()}
                     <fieldset 
                         aria-label="Visibility"
-                        class="flex items-center justify-between w-full p-0! bg-cr-select! rounded-lg! overflow-hidden opacity-50 transition-opacity not-disabled:opacity-100" 
-                        name="visibility"
+                        class="flex items-center justify-between w-full p-0! bg-cr-select! rounded-lg! overflow-hidden opacity-50 transition-opacity not-disabled:opacity-100"
                         disabled={!data.blog.publishedOn}
                     >
                         <button 

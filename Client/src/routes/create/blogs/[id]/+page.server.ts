@@ -9,8 +9,20 @@ import { VALID_CONTENT_VISIBILITY } from "#lib/models/tags/static.ts";
 const BlogUpdateSchema = z.object({
     title: z.string().trim().min(3, 'Title must be at least 3 characters').max(48, 'Title must be 48 characters or fewer'),
 	body: z.string().trim().min(3, 'Blog must be at least 3 characters'),
-    nsfw: z.boolean(),
-    allowComments: z.boolean(),
+    nsfw: z.preprocess((val) => {
+        if (typeof val === 'boolean') return val;
+        if (typeof val === 'string') {
+            return val === 'on' || val === 'true' || val === '1';
+        }
+        return false;
+    }, z.boolean()),
+    allowComments: z.preprocess((val) => {
+        if (typeof val === 'boolean') return val;
+        if (typeof val === 'string') {
+            return val === 'on' || val === 'true' || val === '1';
+        }
+        return false;
+    }, z.boolean()),
     visibility: z.enum(VALID_CONTENT_VISIBILITY),
 });
 
@@ -72,6 +84,7 @@ export const actions = {
 		}
 
         const patchPayload: BlogUpdate = parsed.data;
+        console.log(patchPayload);
         const apiResponse = await fetch(`${BASE_URL}/profiles/${cookies.get(PROFILE_ID_KEY)}/blogs/${params.id}/update`, {
             method: "PATCH",
             body: JSON.stringify(patchPayload),
