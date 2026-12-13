@@ -63,7 +63,7 @@ export const actions = {
 			title: data.get("title"),
 			body: data.get("body"),
 			nsfw: data.get("nsfw"),
-			allowComments: data.get("allow-comments"),
+			allowComments: data.get("allowComments"),
 			visibility: data.get("visibility"),
 		};
 
@@ -84,7 +84,6 @@ export const actions = {
 		}
 
         const patchPayload: BlogUpdate = parsed.data;
-        console.log(patchPayload);
         const apiResponse = await fetch(`${BASE_URL}/profiles/${cookies.get(PROFILE_ID_KEY)}/blogs/${params.id}/update`, {
             method: "PATCH",
             body: JSON.stringify(patchPayload),
