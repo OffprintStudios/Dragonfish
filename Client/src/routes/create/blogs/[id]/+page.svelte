@@ -1,7 +1,7 @@
 <script lang="ts">
     import { CreateNav } from "#lib/ui/nav";
     import { Popup, MarkdownHelp, Dropdown } from "#lib/ui/misc";
-    import { IconDeviceFloppy, IconHelp, IconBookUpload, IconFileSettings, IconCircle, IconCircleCheck, IconMessages, IconExplicit, IconLoader2, IconCalendarClock } from "@tabler/icons-svelte";
+    import { IconDeviceFloppy, IconHelp, IconBookUpload, IconFileSettings, IconCircle, IconCircleCheck, IconMessages, IconExplicit, IconLoader2, IconRocket, IconCalendarClock } from "@tabler/icons-svelte";
     import { CrEditor } from "#lib/ui/forms";
 	import { enhance } from "$app/forms";
     import type { PageProps } from "./$types";
@@ -36,7 +36,7 @@
                 return true;
             }
             return false;
-        })
+        });
 
         if (shouldSkip || !formEl) return;
 
@@ -210,8 +210,15 @@
             type="button"
             class="flex items-center w-full"
         >
-            <span><IconCalendarClock /></span>
+            <span><IconRocket /></span>
             <span>Publish Now</span>
+        </button>
+        <button
+            type="button"
+            class="flex items-center w-full"
+        >
+            <span><IconCalendarClock /></span>
+            <span>Publish Later</span>
         </button>
     </form>
 </Popup>
