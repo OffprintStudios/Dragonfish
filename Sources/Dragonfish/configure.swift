@@ -78,6 +78,10 @@ func configure(_ app: Application) async throws {
         CompletionStatus.CreateEnum(),
         WorkCategory.CreateEnum(),
         WorkKind.CreateEnum(),
+        Collection.Create(),
+        Collection.CreateIndexes(),
+        Work.Create(),
+        Work.CreateIndexes(),
     ])
     try await app.autoMigrate()
 
@@ -89,6 +93,8 @@ func configure(_ app: Application) async throws {
     app.databases.middleware.use(Badge.Middleware(), on: .psql)
     app.databases.middleware.use(Tag.Middleware(), on: .psql)
     app.databases.middleware.use(Blog.Middleware(), on: .psql)
+    app.databases.middleware.use(Collection.Middleware(), on: .psql)
+    app.databases.middleware.use(Work.Middleware(), on: .psql)
 
     // Registering Leaf templates
     app.logger.notice("Registering Leaf templates ...")
