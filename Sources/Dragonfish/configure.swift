@@ -82,6 +82,10 @@ func configure(_ app: Application) async throws {
         Collection.CreateIndexes(),
         Work.Create(),
         Work.CreateIndexes(),
+        WorkTag.Create(),
+        WorkVote.Create(),
+        WorkVote.CreateTrigger(),
+        TrendingWork.CreateView(),
     ])
     try await app.autoMigrate()
 

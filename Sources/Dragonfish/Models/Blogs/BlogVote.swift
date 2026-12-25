@@ -40,6 +40,7 @@ extension BlogVote {
                 .field(FieldKeys.blogID, .string, .required, .references(Blog.schema, Blog.FieldKeys.id, onDelete: .cascade))
                 .field(FieldKeys.vote, .int16, .required, .sql(.default(0)))
                 .field(FieldKeys.createdAt, .datetime)
+                .unique(on: FieldKeys.profileID, FieldKeys.blogID)
                 .create()
 
             guard let sql = database as? any SQLDatabase else { 
@@ -106,7 +107,7 @@ extension BlogVote {
         func revert(on database: any Database) async throws {
             guard let sql = database as? any SQLDatabase else { return }
 
-            try await sql.raw("DROP TRIGGER IF EXISTS trigger_update_blog_vote_counts ON users;").run()
+            try await sql.raw("DROP TRIGGER IF EXISTS trigger_update_blog_vote_counts ON blog_votes;").run()
             try await sql.raw("DROP FUNCTION IF EXISTS update_blog_vote_counts();").run()
         }
     }
