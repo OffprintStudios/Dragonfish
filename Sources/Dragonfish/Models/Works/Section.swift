@@ -50,6 +50,13 @@ final class Section: Model, @unchecked Sendable {
     var deletedAt: Date?
 
     init() { }
+
+    init(id: String? = nil, with formInfo: CreateForm) {
+        self.title = formInfo.title
+        self.body = formInfo.body
+        self.noteTop = formInfo.noteTop
+        self.noteBottom = formInfo.noteBottom
+    }
 }
 
 extension Section {
@@ -157,6 +164,17 @@ extension Section {
                 .position
 
             section.position = (maxOrder ?? -1) + 1
+        }
+    }
+
+    struct CreateForm: Content, Validatable {
+        var title: String
+        var body: String
+        var noteTop: String?
+        var noteBottom: String?
+
+        static func validations(_ validations: inout Validations) {
+            // TODO: Validations
         }
     }
 
