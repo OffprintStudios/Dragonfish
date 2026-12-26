@@ -40,6 +40,9 @@ final class Work: Model, @unchecked Sendable {
     @Enum(key: FieldKeys.rating)
     var rating: ContentRating
 
+    @Children(for: \.$work)
+    var sections: [Section]
+
     @Enum(key: FieldKeys.completionStatus)
     var completionStatus: CompletionStatus
 
@@ -196,6 +199,22 @@ extension Work {
             model.description = cleanMarkdown(model.description)
 
             return try await next.update(model, on: db)
+        }
+    }
+
+    func reorderSections(sectionIDs: [String], on db: any Database) async throws {
+        try await db.transaction { tx in
+            try await self.$sections.load(on: tx)
+
+            let byID = Dictionary(uniqueKeysWithValues: self.sections.compactMap { sec in
+                sec.id.map { ($0, sec) }
+            })
+
+            for (index, id) in sectionIDs.enumerated() {
+                guard let section = byID[id] else { continue }
+                section.position = Int64(index)
+                try await section.update(on: tx)
+            }
         }
     }
 

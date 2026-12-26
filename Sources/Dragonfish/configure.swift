@@ -86,6 +86,8 @@ func configure(_ app: Application) async throws {
         WorkVote.Create(),
         WorkVote.CreateTrigger(),
         TrendingWork.CreateView(),
+        Section.Create(),
+        Section.CreateIndexes(),
     ])
     try await app.autoMigrate()
 
@@ -99,6 +101,7 @@ func configure(_ app: Application) async throws {
     app.databases.middleware.use(Blog.Middleware(), on: .psql)
     app.databases.middleware.use(Collection.Middleware(), on: .psql)
     app.databases.middleware.use(Work.Middleware(), on: .psql)
+    app.databases.middleware.use(Section.Middleware(), on: .psql)
 
     // Registering Leaf templates
     app.logger.notice("Registering Leaf templates ...")
