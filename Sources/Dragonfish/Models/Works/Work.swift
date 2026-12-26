@@ -230,7 +230,60 @@ extension Work {
         var license: ContentLicense
 
         static func validations(_ validations: inout Validations) {
-            // TODO: validations
+            validations.add(
+                "title",
+                as: String.self,
+                is: .count(3...48),
+                required: true,
+                customFailureDescription: "Work titles must be between 3 and 48 characters long."
+            )
+            validations.add(
+                "blurb",
+                as: String.self,
+                is: .count(3...120),
+                required: true,
+                customFailureDescription: "Blurbs must be between 3 and 120 characters long."
+            )
+            validations.add(
+                "description",
+                as: String.self,
+                is: .count(3...),
+                required: true,
+                customFailureDescription: "Descriptions must be at least 3 characters long."
+            )
+            validations.add(
+                "category",
+                as: String.self,
+                is: .in(WorkCategory.allCases.map { $0.rawValue })
+            )
+            let validGenres = Set(Genre.allCases.map { $0.rawValue })
+            validations.add(
+                "genres",
+                as: [String].self,
+                is: .custom("must contain 1 to 3 valid genres") { values in 
+                    (1...3).contains(values.count) && values.allSatisfy { validGenres.contains($0) }
+                }
+            )
+            validations.add(
+                "rating",
+                as: String.self,
+                is: .in(ContentRating.allCases.map { $0.rawValue })
+            )
+            validations.add(
+                "completionStatus",
+                as: String.self,
+                is: .in(CompletionStatus.allCases.map { $0.rawValue })
+            )
+            validations.add(
+                "kind",
+                as: String.self,
+                is: .in(WorkKind.allCases.map { $0.rawValue })
+            )
+            validations.add(
+                "license",
+                as: String.self,
+                is: .in(ContentLicense.allCases.map { $0.rawValue })
+            )
         }
     }
 

@@ -1,7 +1,7 @@
 import Vapor
 import Fluent
 
-enum WorkKind: String, Codable {
+enum WorkKind: String, CaseIterable, Codable {
     static let schema = "work_kind"
 
     case prose = "Prose"

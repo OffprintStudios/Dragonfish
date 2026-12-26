@@ -1,7 +1,7 @@
 import Vapor
 import Fluent
 
-enum ApprovalStatus: String, Codable {
+enum ApprovalStatus: String, CaseIterable, Codable {
     static let schema = "approval_status"
 
     case notSubmitted = "NotSubmitted"

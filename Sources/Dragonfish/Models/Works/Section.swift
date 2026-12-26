@@ -174,7 +174,34 @@ extension Section {
         var noteBottom: String?
 
         static func validations(_ validations: inout Validations) {
-            // TODO: Validations
+            validations.add(
+                "title",
+                as: String.self,
+                is: .count(3...48),
+                required: true,
+                customFailureDescription: "Section titles should be between 3 and 48 characters long."
+            )
+            validations.add(
+                "body",
+                as: String.self,
+                is: .count(3...),
+                required: true,
+                customFailureDescription: "Sections must be at least 3 characters long."
+            )
+            validations.add(
+                "noteTop",
+                as: String.self,
+                is: .count(3...240),
+                required: false,
+                customFailureDescription: "Author's notes can only be between 3 and 240 characters long."
+            )
+            validations.add(
+                "noteBottom",
+                as: String.self,
+                is: .count(3...240),
+                required: false,
+                customFailureDescription: "Author's notes can only be between 3 and 240 characters long."
+            )
         }
     }
 

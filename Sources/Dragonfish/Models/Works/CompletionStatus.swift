@@ -1,7 +1,7 @@
 import Vapor
 import Fluent
 
-enum CompletionStatus: String, Codable {
+enum CompletionStatus: String, CaseIterable, Codable {
     static let schema = "completion_status"
 
     case cancelled = "Cancelled"
