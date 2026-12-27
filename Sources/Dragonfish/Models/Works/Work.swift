@@ -40,6 +40,9 @@ final class Work: Model, @unchecked Sendable {
     @Enum(key: FieldKeys.rating)
     var rating: ContentRating
 
+    @Siblings(through: WorkTag.self, from: \.$work, to: \.$tag)
+    var tags: [Tag]
+
     @Children(for: \.$work)
     var sections: [Section]
 
@@ -98,6 +101,10 @@ final class Work: Model, @unchecked Sendable {
         self.completionStatus = formInfo.completionStatus
         self.kind = formInfo.kind
         self.license = formInfo.license
+    }
+
+    func toObject() throws -> WorkObject {
+        return try WorkObject(work: self)
     }
 }
 

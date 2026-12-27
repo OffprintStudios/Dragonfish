@@ -29,6 +29,9 @@ final class Tag: Model, @unchecked Sendable {
     @Siblings(through: BlogTag.self, from: \.$tag, to: \.$blog)
     var blogs: [Blog]
 
+    @Siblings(through: WorkTag.self, from: \.$tag, to: \.$work)
+    var works: [Work]
+
     @Timestamp(key: FieldKeys.createdAt, on: .create)
     var createdAt: Date?
 
@@ -43,6 +46,10 @@ final class Tag: Model, @unchecked Sendable {
         self.description = formData.desc
         self.$parent.id = formData.parentId
         self.kind = formData.kind
+    }
+
+    func toObject() throws -> TagObject {
+        return try TagObject(tag: self)
     }
 }
 

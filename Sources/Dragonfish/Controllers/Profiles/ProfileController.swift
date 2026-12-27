@@ -11,6 +11,9 @@ struct ProfileController: RouteCollection {
             try profile.group("blogs") { blogs throws in 
                 try blogs.register(collection: BlogController())
             }
+            try profile.group("works") { works throws in 
+                try works.register(collection: WorkController())
+            }
         }
     }
 

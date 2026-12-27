@@ -4,16 +4,16 @@ import JWT
 
 struct BlogController: RouteCollection {
     func boot(routes: any RoutesBuilder) throws {
+        routes.get("", use: getPublicBlogs)
+        routes.group(":blogID") { blog in 
+            blog.get("", use: getPublicBlog)
+        }
+        
         let secure = routes.grouped(
             Session.Token.authenticator(), 
             Session.Token.guardMiddleware(), 
             IdentityGuard(needs: [.user], checkProfile: true)
         )
-
-        routes.get("", use: getPublicBlogs)
-        routes.group(":blogID") { blog in 
-            blog.get("", use: getPublicBlog)
-        }
 
         secure.get("all", use: getAllBlogs)
         secure.post("new", use: createBlog)
@@ -21,7 +21,7 @@ struct BlogController: RouteCollection {
             secureBlog.get("draft", use: getBlog)
             secureBlog.patch("update", use: updateBlog)
             secureBlog.patch("publish", use: publishBlog)
-            secureBlog.patch("delete", use: deleteBlog)
+            secureBlog.delete("delete", use: deleteBlog)
         }
     }
 
