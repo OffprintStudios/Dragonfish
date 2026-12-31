@@ -97,7 +97,7 @@
             />
             <!--TODO: replace these with real links-->
             <span class="text-sm align-top select-none">
-                I agree to the <a class="text-accent hover:underline" href="/settings/terms-of-service">Terms of Service</a>, <a class="text-accent hover:underline" href="/settings/privacy-policy">Privacy Policy</a>, and <a class="text-accent hover:underline" href="/settings/constitution">Offprint Constitution</a></span>
+                I agree to the <a class="text-accent hover:underline" href={resolve("/(base)/town-hall/tos")}>Terms of Service</a>, <a class="text-accent hover:underline" href={resolve("/(base)/town-hall/privacy-policy")}>Privacy Policy</a>, and <a class="text-accent hover:underline" href={resolve("/(base)/town-hall/constitution")}>Offprint Constitution</a></span>
         </label>
         <Button
             id="sign-up"
