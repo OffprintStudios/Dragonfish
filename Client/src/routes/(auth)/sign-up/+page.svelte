@@ -1,13 +1,18 @@
 <script lang="ts">
+    import { untrack } from "svelte";
+    import { superForm } from "sveltekit-superforms/client"
     import { TextField } from "#lib/ui/forms";
     import { Button, Metatags } from "#lib/ui/misc";
     import { IconUserPlus, IconInfoCircle } from "@tabler/icons-svelte";
-	import type { ActionData } from "./$types";
-	import { enhance } from "$app/forms";
     import { slide } from "svelte/transition";
 	import { resolve } from "$app/paths";
 
-    let { form }: { form?: ActionData } = $props();
+    let { data } = $props();
+
+    const { form, errors, enhance, message } = superForm(
+        untrack(() => data.registerForm),
+        { resetForm: false }
+    );
 </script>
 
 <Metatags
@@ -24,13 +29,13 @@
             Let's get started, shall we?
         </span>
     </div>
-    {#if form?.message}
+    {#if $message}
         <div class="text-sm flex flex-col bg-red-600/25 border border-red-600/75 rounded-xl p-4 mb-4" transition:slide>
             <div class="flex items-center mb-1">
                 <span class="mr-1"><IconInfoCircle size="20px" /></span>
                 <span class="font-bold">Head's Up!</span>
             </div>
-            <span>{form?.message}</span>
+            <span>{$message}</span>
         </div>
     {/if}
     <form
@@ -43,6 +48,8 @@
             label="Email Address"
             type="email"
             placeholder="somebody@example.net"
+            bind:value={$form.email}
+            errorMsg={$errors.email?.join(', ')}
             required
             autocomplete="email"
         />
@@ -52,23 +59,28 @@
             label="Password"
             type="password"
             placeholder="••••••••••"
+            bind:value={$form.password}
+            errorMsg={$errors.password?.join(', ')}
             required
             autocomplete="new-password"
         />
         <div class="my-1"></div>
         <TextField
-            name="repeat-password"
+            name="repeatPassword"
             label="Repeat Password"
             type="password"
             placeholder="••••••••••"
+            bind:value={$form.repeatPassword}
+            errorMsg={$errors.repeatPassword?.join(', ')}
             required
             autocomplete="new-password"
         />
         <label class="flex mt-4 mb-2">
             <input
                 id="age-check"
-                name="age-check"
+                name="ageCheck"
                 type="checkbox"
+                bind:checked={$form.ageCheck}
                 required
                 class="rounded bg-zinc-500 w-4.5 h-4.5 relative top-[0.075rem] border-0 mr-2 transition checked:bg-blue-500/75"
             />
@@ -77,8 +89,9 @@
         <label class="flex mt-2 mb-4">
             <input
                 id="terms-agree"
-                name="terms-agree"
+                name="termsAgree"
                 type="checkbox"
+                bind:checked={$form.termsAgree}
                 required
                 class="rounded bg-zinc-500 w-4.5 h-4.5 relative top-[0.075rem] border-0 mr-2 transition checked:bg-blue-500/75"
             />

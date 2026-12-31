@@ -6,13 +6,14 @@
         label: string;
         type: 'text' | 'email' | 'password';
         placeholder: string;
+        value?: string;
         hint?: string | null;
         errorMsg?: string | null;
         autocomplete?: FullAutoFill | null | undefined;
         required?: boolean;
     }
 
-    let { name, label, type = 'text', placeholder = 'Enter Text Here', hint = null, errorMsg = null, autocomplete = 'off', required = false}: Props = $props();
+    let { name, label, type = 'text', placeholder = 'Enter Text Here', value = $bindable(""), hint = null, errorMsg = null, autocomplete = 'off', required = false}: Props = $props();
 </script>
 
 <div>
@@ -30,6 +31,7 @@
         {placeholder}
         {autocomplete}
         {required}
+        bind:value
         class="transition w-full rounded-xl border-2 border-x-transparent border-t-transparent focus:border-x-transparent focus:border-t-transparent focus:ring-0 border-zinc-400 dark:border-b-zinc-500 bg-zinc-300/50 dark:bg-zinc-600/50 backdrop-blur-lg focus:border-b-accent dark:focus:border-b-accent"
     />
     <div class="flex pt-1">

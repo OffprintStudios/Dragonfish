@@ -3,9 +3,11 @@ import { BASE_URL } from "#lib/http";
 import { redirect, fail } from "@sveltejs/kit";
 import { SESSION_TOKEN_KEY } from "#lib/util/constants.ts";
 import { z } from "zod";
+import { superValidate, message } from 'sveltekit-superforms';
+import { zod4 } from 'sveltekit-superforms/adapters';
 
-const RegisterFormSchema = z.object({
-    email: z.email().trim(),
+const RegisterForm = z.object({
+    email: z.email({ error: "Somethin' ain't right..." }).trim(),
     password: z.string().trim().min(8, "Password must be at least 8 characters"),
     repeatPassword: z.string().trim().min(8, "Password must be at least 8 characters"),
     ageCheck: z.boolean().refine((val) => val === true, { error: "You must be 13 years of age or older" }),
@@ -15,42 +17,25 @@ const RegisterFormSchema = z.object({
     path: ["repeatPassword"],
 });
 
-type RegisterForm = Readonly<z.infer<typeof RegisterFormSchema>>;
-
 export const load: PageServerLoad = async ({ cookies }) => {
     const token = cookies.get(SESSION_TOKEN_KEY);
+    const registerForm = await superValidate(zod4(RegisterForm));
 
     if (token) {
-        redirect(303, "/switch-profile");
+        return redirect(303, "/switch-profile");
     }
+
+    return { registerForm };
 }
 
 export const actions = {
     default: async ({ request, fetch }) => {
-        const data = await request.formData();
-        const rawInput = {
-            email: data.get("email"),
-            password: data.get("password"),
-            repeatPassword: data.get("repeat-password"),
-            ageCheck: data.get("age-check"),
-            termsAgree: data.get("terms-agree")
+        const registerForm = await superValidate(request, zod4(RegisterForm));
+        if (registerForm.valid !== true) {
+            return fail(400, { registerForm });
         }
 
-        const parsed = RegisterFormSchema.safeParse(rawInput);
-        if (parsed.success !== true) {
-			return fail(400, {
-				values: {
-					email: typeof rawInput.email === 'string' ? rawInput.email : '',
-					password: typeof rawInput.password === 'string' ? rawInput.password : '',
-                    repeatPassword: typeof rawInput.repeatPassword === 'string' ? rawInput.repeatPassword : '',
-                    ageCheck: rawInput.ageCheck === 'true' || rawInput.ageCheck === 'on',
-                    termsAgree: rawInput.termsAgree === 'true' || rawInput.termsAgree === 'on',
-				},
-				errors: z.flattenError(parsed.error).fieldErrors
-			});
-		}
-
-        const payload: RegisterForm = parsed.data;
+        const payload = registerForm.data;
         const apiResponse = await fetch(`${BASE_URL}/auth/sign-up`, {
             method: "POST",
             body: JSON.stringify(payload),
@@ -60,8 +45,12 @@ export const actions = {
         });
 
         if (apiResponse.ok !== true) {
-            const apiError = await apiResponse.json();
-            return fail(apiResponse.status, { message: apiError.reason });
+            const apiError = await apiResponse.json().catch(() => null);
+            const reason = typeof apiError?.reason === 'string' && apiError.reason.length > 0 
+                ? apiError.reason
+                : 'Registration failed due to unknown server issue.';
+        
+            return message(registerForm, reason);
         }
 
         return redirect(303, "/confirm-email");
